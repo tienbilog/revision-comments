@@ -31,25 +31,32 @@ class Moore:
 
 
 TONE = Moore({
-    "T0":  ("Neutral",  "T0",  {"p": "T1", "c": "T2", "n": "T0n"}),
-    "T1":  ("Positive", "T1",  {"c": "T3", "n": "T1n"}),
-    "T2":  ("Negative", "T2",  {"p": "T3", "n": "T2n"}),
-    "T3":  ("Mixed",    "T3",  {"n": "T3n"}),
-    "T0n": ("Neutral",  "T0n", {"p": "T2", "c": "T1", "b": "T0"}),
-    "T1n": ("Positive", "T1n", {"p": "T3", "c": "T1", "b": "T1"}),
-    "T2n": ("Negative", "T2n", {"p": "T2", "c": "T3", "b": "T2"}),
-    "T3n": ("Mixed",    "T3n", {"p": "T3", "c": "T3", "b": "T3"}),
-}, "T0")
+    "Neutral":  ("Neutral",  "Neutral",  {"p": "Positive", "c": "Negative", "n": "Neutral (negation pending)"}),
+    "Positive":  ("Positive", "Positive",  {"c": "Mixed", "n": "Positive (negation pending)"}),
+    "Negative":  ("Negative", "Negative",  {"p": "Mixed", "n": "Negative (negation pending)"}),
+    "Mixed":  ("Mixed",    "Mixed",  {"n": "Mixed (negation pending)"}),
+    "Neutral (negation pending)": ("Neutral",  "Neutral (negation pending)", {"p": "Negative", "c": "Positive", "b": "Neutral"}),
+    "Positive (negation pending)": ("Positive", "Positive (negation pending)", {"p": "Mixed", "c": "Positive", "b": "Positive"}),
+    "Negative (negation pending)": ("Negative", "Negative (negation pending)", {"p": "Negative", "c": "Mixed", "b": "Negative"}),
+    "Mixed (negation pending)": ("Mixed",    "Mixed (negation pending)", {"p": "Mixed", "c": "Mixed", "b": "Mixed"}),
+}, "Neutral")
 
-# RN --b--> R0 follows Figure 4 (Table 2 in the proposal says RN; see inconsistency #1)
+# "None (negation pending)" --b--> "None" follows Figure 4 (Table 2 in the proposal says it stays; see inconsistency #1)
+# State names are human-readable: "(negation pending)" means a negation was just read, so the next cue is flipped.
 PRIORITY = Moore({
-    "R0": ("None",       "R0", {"n": "RN", "m": "R3", "s": "R2", "o": "R1", "?": "RQ"}),
-    "R1": ("Optional",   "R1", {"m": "R3", "s": "R2", "?": "RQ"}),
-    "R2": ("Should-fix", "R2", {"m": "R3", "?": "RQ"}),
-    "R3": ("Must-fix",   "R3", {"?": "RQ"}),
-    "RQ": ("Question",   "RQ", {"m": "R3", "s": "R2", "o": "R1"}),
-    "RN": ("None",       "RN", {"b": "R0", "m": "R1", "s": "R1", "o": "R3", "?": "RQ"}),
-}, "R0")
+    "None": ("None",       "None", {"n": "None (negation pending)", "m": "Must-fix", "s": "Should-fix", "o": "Optional", "?": "Question"}),
+    "Optional": ("Optional",   "Optional", {"m": "Must-fix", "s": "Should-fix", "?": "Question"}),
+    "Should-fix": ("Should-fix", "Should-fix", {"m": "Must-fix", "?": "Question"}),
+    "Must-fix": ("Must-fix",   "Must-fix", {"?": "Question"}),
+    "Question": ("Question",   "Question", {"m": "Must-fix", "s": "Should-fix", "o": "Optional"}),
+    "None (negation pending)": ("None",       "None (negation pending)", {"b": "None", "m": "Optional", "s": "Optional", "o": "Must-fix", "?": "Question"}),
+}, "None")
+
+# Display names for the cue symbols (the machines still work on the short symbols above)
+SYMBOL_LABELS = {
+    "p": "Praise", "c": "Criticism", "n": "Negation", "b": "Contrast", "m": "Must",
+    "s": "Should", "o": "Optional", "?": "Question mark", "x": "Other",
+}
 
 PRIORITY_ORDER = ["Must-fix", "Should-fix", "Optional", "Question", "None"]
 
@@ -63,7 +70,7 @@ def screen(comment):
         "tone": tone,
         "priority": priority,
         "trace": [
-            {"word": w, "symbol": s, "tone_state": t_trace[i + 1], "priority_state": p_trace[i + 1]}
+            {"word": w, "symbol": SYMBOL_LABELS[s], "tone_state": t_trace[i + 1], "priority_state": p_trace[i + 1]}
             for i, (w, s) in enumerate(cues)
         ],
     }
