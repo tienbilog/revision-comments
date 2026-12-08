@@ -1,0 +1,32 @@
+:root {
+  --bg: #f6f5fb; --fg: #1f1d2b; --muted: #6b6880; --card: #fff; --line: #e3e0ef; --accent: #5b4bb7;
+  --must: #c0392b; --should: #d9822b; --opt: #3b8f5a; --q: #2f6fb5; --none: #8a879a;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #17161f; --fg: #ecebf5; --muted: #9a97ad; --card: #211f2d; --line: #34314a; --accent: #9b8cff; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+main { max-width: 1000px; margin: 0 auto; padding: 32px 16px; }
+h1 { margin: 0 0 4px; }
+.sub { color: var(--muted); font-size: .9rem; }
+.drop { display: block; border: 2px dashed var(--line); border-radius: 12px; padding: 32px; text-align: center;
+        background: var(--card); cursor: pointer; margin: 16px 0; }
+.drop.over, .drop:hover { border-color: var(--accent); }
+button { background: var(--accent); color: #fff; border: 0; padding: 10px 20px; border-radius: 8px; font-size: 1rem; cursor: pointer; }
+button:disabled { opacity: .4; cursor: not-allowed; }
+.error { color: var(--must); }
+table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 8px; overflow: hidden; margin-top: 12px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--bg); font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; }
+th:nth-child(1) { width: 22%; } th:nth-child(3) { width: 110px; }
+tr.group td { font-weight: 600; background: var(--bg); border-left: 4px solid var(--none); }
+tr.group.must td { border-color: var(--must); } tr.group.should td { border-color: var(--should); }
+tr.group.opt td { border-color: var(--opt); } tr.group.q td { border-color: var(--q); }
+tr.row { cursor: pointer; } tr.row:hover { background: var(--bg); }
+.tone { font-weight: 600; }
+.tone.Positive { color: var(--opt); } .tone.Negative { color: var(--must); }
+.tone.Mixed { color: var(--should); } .tone.Neutral { color: var(--none); }
+tr.trace td { background: var(--bg); font-size: .85rem; }
+.trace-table { width: auto; margin: 0; }
+.trace-table td, .trace-table th { padding: 4px 10px; font-family: ui-monospace, monospace; }

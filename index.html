@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Revision Comment Screener</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    <h1>Revision Comment Screener</h1>
+    <p class="sub">Upload a .pdf, .docx, or .xlsm file with a table: Column 1 = document part, Column 2 = adviser comment.</p>
+
+    <label id="drop" class="drop">
+      <input type="file" id="file" accept=".pdf,.docx,.xlsx,.xlsm" hidden>
+      <span id="drop-text">Drop a file here or click to browse</span>
+    </label>
+    <button id="run" disabled>Screen comments</button>
+    <p id="error" class="error" hidden></p>
+
+    <section id="result" hidden>
+      <p id="summary" class="sub"></p>
+      <table>
+        <thead>
+          <tr><th>Part of Document</th><th>Adviser Comment</th><th>Tone</th></tr>
+        </thead>
+        <tbody id="body"></tbody>
+      </table>
+      <p class="sub">Click a row to see its state trace.</p>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
