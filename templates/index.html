@@ -52,7 +52,7 @@
           <h2 id="upload-card-heading" class="card-title">Upload Adviser Feedback Document</h2>
 
           <div id="drop-zone" class="drop-zone" role="button" tabindex="0" aria-label="Drop a document here or browse files">
-            <input type="file" id="file-input" accept=".pdf,.docx,.xlsx,.xlsm" hidden>
+            <input type="file" id="file-input" accept=".docx,.xlsx,.xlsm" hidden>
             <div class="drop-zone-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -63,7 +63,7 @@
             <p class="drop-zone-title">Drag and drop your document here</p>
             <p class="drop-zone-subtitle">or choose a file from your computer</p>
             <button type="button" id="browse-btn" class="btn btn-secondary">Browse Files</button>
-            <p class="format-note">Supported formats: <strong>PDF</strong>, <strong>DOCX</strong>, <strong>XLSX</strong>, <strong>XLSM</strong> (max 20 MB)</p>
+            <p class="format-note">Supported formats: <strong>DOCX</strong>, <strong>XLSX</strong>, <strong>XLSM</strong> (max 4 MB)</p>
           </div>
 
           <div id="selected-file-bar" class="selected-file-bar" hidden>
@@ -203,7 +203,7 @@
             Upload a document containing a table of adviser comments. Column 1 contains the document section,
             while Column 2 contains the adviser comment.
           </p>
-          <p class="step-meta">Supported formats: <strong>PDF</strong>, <strong>DOCX</strong>, <strong>XLSX</strong>, and <strong>XLSM</strong>.</p>
+          <p class="step-meta">Supported formats: <strong>DOCX</strong>, <strong>XLSX</strong>, and <strong>XLSM</strong>.</p>
         </article>
 
         <article class="card step-card">
@@ -219,7 +219,7 @@
           <p>
             The DFA cue recognizer reads each adviser comment word by word (and separates question marks)
             and assigns a cue symbol to every recognized token using predefined regular-expression rules.
-            Any word outside the predefined cue patterns receives the symbol <code>x</code>.
+            Any word outside the predefined cue patterns receives the symbol <span class="symbol-pill">Other</span>.
           </p>
           <div class="legend-table-wrap">
             <table class="legend-table">
@@ -230,15 +230,15 @@
                 </tr>
               </thead>
               <tbody>
-                <tr><td><span class="symbol-pill">p</span></td><td>Praise</td></tr>
-                <tr><td><span class="symbol-pill">c</span></td><td>Criticism</td></tr>
-                <tr><td><span class="symbol-pill">n</span></td><td>Negation</td></tr>
-                <tr><td><span class="symbol-pill">b</span></td><td>Contrast</td></tr>
-                <tr><td><span class="symbol-pill">m</span></td><td>Must</td></tr>
-                <tr><td><span class="symbol-pill">s</span></td><td>Should</td></tr>
-                <tr><td><span class="symbol-pill">o</span></td><td>Optional</td></tr>
-                <tr><td><span class="symbol-pill">?</span></td><td>Question mark</td></tr>
-                <tr><td><span class="symbol-pill">x</span></td><td>Other word</td></tr>
+                <tr><td><span class="symbol-pill">Praise</span></td><td>Positive wording, such as "good", "clear" or "strong"</td></tr>
+                <tr><td><span class="symbol-pill">Criticism</span></td><td>Negative wording, such as "unclear", "weak" or "missing"</td></tr>
+                <tr><td><span class="symbol-pill">Negation</span></td><td>Flips the next cue, such as "not", "no" or "isn't"</td></tr>
+                <tr><td><span class="symbol-pill">Contrast</span></td><td>Separates two ideas, such as "but" or "however"</td></tr>
+                <tr><td><span class="symbol-pill">Must</span></td><td>Required action, such as "must", "need" or "required"</td></tr>
+                <tr><td><span class="symbol-pill">Should</span></td><td>Recommended action, such as "should" or "suggest"</td></tr>
+                <tr><td><span class="symbol-pill">Optional</span></td><td>Optional action, such as "maybe", "could" or "optional"</td></tr>
+                <tr><td><span class="symbol-pill">Question mark</span></td><td>A "?" in the comment</td></tr>
+                <tr><td><span class="symbol-pill">Other</span></td><td>Any word that is not a cue</td></tr>
               </tbody>
             </table>
           </div>
