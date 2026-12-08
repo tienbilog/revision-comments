@@ -8,20 +8,23 @@ import re
 from collections import defaultdict
 
 LEXICON = {
-    "p": {"good", "clear", "great", "excellent", "well", "strong", "nice", "impressive",
-          "thorough", "solid", "improved", "concise", "complete", "relevant", "well-written",
-          "appropriate", "accurate", "organized", "coherent", "sufficient"},
-    "c": {"unclear", "poor", "weak", "confusing", "wrong", "missing", "incorrect", "lacking",
-          "vague", "inconsistent", "incomplete", "error", "errors", "problem", "problems",
-          "issue", "issues", "flawed", "bad", "unsupported", "redundant", "inadequate",
-          "ambiguous", "irrelevant", "insufficient"},
-    "n": {"not", "no", "never", "without", "cannot", "none", "neither", "nor"},
-    "b": {"but", "however", "although", "though", "yet", "while", "whereas"},
-    "m": {"must", "need", "needs", "required", "require", "requires", "necessary",
-          "mandatory", "essential", "shall"},
-    "s": {"should", "recommend", "recommended", "suggest", "suggested", "consider",
-          "reconsider", "advise", "advisable", "ought"},
-    "o": {"optional", "maybe", "could", "might", "perhaps", "may", "optionally", "possibly"},
+    "p": {"good", "clear", "great", "excellent", "well", "strong", "nice", "impressive", "thorough", "solid",
+          "improved", "concise", "complete", "relevant", "well-written", "appropriate", "accurate", "organized",
+          "coherent", "sufficient", "effective", "comprehensive", "logical", "polished"},
+    "c": {"unclear", "poor", "weak", "confusing", "wrong", "missing", "incorrect", "lacking", "vague",
+          "inconsistent", "incomplete", "error", "errors", "problem", "problems", "issue", "issues", "flawed",
+          "bad", "unsupported", "redundant", "inadequate", "ambiguous", "irrelevant", "insufficient", "shallow",
+          "problematic"},
+    "n": {"not", "no", "never", "without", "cannot", "none", "neither", "nor", "cant", "isnt", "arent", "dont",
+          "doesnt", "wont"},
+    "b": {"but", "however", "although", "though", "yet", "while", "whereas", "nevertheless"},
+    "m": {"must", "need", "needs", "required", "require", "requires", "necessary", "mandatory", "essential",
+          "shall", "critical", "urgent", "immediately", "fix", "resolve"},
+    "s": {"should", "recommend", "recommended", "suggest", "suggested", "consider", "reconsider", "advise",
+          "advisable", "ought", "revise", "revised", "improve", "clarify", "expand", "strengthen", "rewrite",
+          "address"},
+    "o": {"optional", "maybe", "could", "might", "perhaps", "may", "optionally", "possibly", "minor",
+          "preferably", "ideally", "whenever"},
 }
 
 # One regular expression per cue symbol.
