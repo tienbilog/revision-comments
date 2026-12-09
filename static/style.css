@@ -1036,3 +1036,23 @@ body {
     padding: 18px 16px;
   }
 }
+
+/* ==================== MACHINE VERIFICATION ==================== */
+
+.machine-report {
+  margin-top: 20px;
+}
+
+.machine-report-body > * + * {
+  margin-top: 14px;
+}
+
+.report-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.report-details ul {
+  margin-top: 10px;
+}

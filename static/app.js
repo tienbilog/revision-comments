@@ -1,8 +1,8 @@
 (() => {
   "use strict";
 
-  const ALLOWED_EXTENSIONS = [".pdf", ".docx", ".xlsx", ".xlsm"];
-  const MAX_FILE_BYTES = 20 * 1024 * 1024;
+  const ALLOWED_EXTENSIONS = [".docx", ".xlsx", ".xlsm"];
+  const MAX_FILE_BYTES = 4 * 1024 * 1024;
   const PRIORITY_ORDER = ["Must-fix", "Should-fix", "Optional", "Question", "None"];
   const PRIORITY_CLASS = {
     "Must-fix": "priority-must",
@@ -117,7 +117,7 @@
       state.selectedFile = null;
       fileInput.value = "";
       selectedFileBar.hidden = true;
-      showError("Unsupported file type. Please upload a PDF, DOCX, XLSX, or XLSM file.");
+      showError("Unsupported file type. Please upload a DOCX, XLSX, or XLSM file.");
       updateScreenButtonState();
       return;
     }
@@ -135,7 +135,7 @@
       state.selectedFile = null;
       fileInput.value = "";
       selectedFileBar.hidden = true;
-      showError("The selected file exceeds the 20 MB limit.");
+      showError("The selected file exceeds the 4 MB limit.");
       updateScreenButtonState();
       return;
     }
@@ -168,6 +168,10 @@
     if (updateHash && window.location.hash !== `#${target}`) {
       history.replaceState(null, "", `#${target}`);
     }
+
+    if (target === "how-it-works") {
+      loadMachineReport();
+    }
   }
 
   function buildTraceTable(trace) {
@@ -183,7 +187,7 @@
 
     const thead = createEl("thead");
     const headRow = createEl("tr");
-    ["Word", "Symbol", "Tone State", "Priority State"].forEach((heading) => {
+    ["Word", "Symbol", "Tone State", "Priority State", "Product State"].forEach((heading) => {
       headRow.appendChild(createEl("th", { text: heading }));
     });
     thead.appendChild(headRow);
@@ -200,6 +204,7 @@
 
       tr.appendChild(createEl("td", { text: entry.tone_state }));
       tr.appendChild(createEl("td", { text: entry.priority_state }));
+      tr.appendChild(createEl("td", { text: entry.product_state }));
       tbody.appendChild(tr);
     });
 
@@ -436,10 +441,93 @@
     });
   }
 
+  const machineReportBody = document.getElementById("machine-report-body");
+  let machineReportLoaded = false;
+
+  function renderMachineReport(report) {
+    machineReportBody.replaceChildren();
+
+    const wrap = createEl("div", { className: "legend-table-wrap" });
+    const table = createEl("table", { className: "legend-table" });
+    const headRow = createEl("tr");
+    ["Machine", "States", "Reachable", "After minimization", "Same outputs as original"].forEach((h) =>
+      headRow.appendChild(createEl("th", { text: h }))
+    );
+    table.appendChild(createEl("thead")).appendChild(headRow);
+
+    const tbody = createEl("tbody");
+    [["Tone machine", report.tone], ["Priority machine", report.priority], ["Product machine", report.product]].forEach(
+      ([label, m]) => {
+        const tr = createEl("tr");
+        [label, m.states, m.reachable, m.minimal_states, m.equivalent ? "Yes" : "No"].forEach((v) =>
+          tr.appendChild(createEl("td", { text: String(v) }))
+        );
+        tbody.appendChild(tr);
+      }
+    );
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    machineReportBody.appendChild(wrap);
+
+    const notes = createEl("ul", { className: "step-bullets" });
+    [["Tone machine", report.tone], ["Priority machine", report.priority]].forEach(([label, m]) => {
+      if (m.merged.length === 0) {
+        notes.appendChild(createEl("li", { text: `${label}: already minimal, so no states can be merged.` }));
+      } else {
+        m.merged.forEach((group) =>
+          notes.appendChild(
+            createEl("li", { text: `${label}: ${group.join(" and ")} are equivalent and merge into one state.` })
+          )
+        );
+      }
+    });
+    const p = report.product;
+    notes.appendChild(
+      createEl("li", {
+        text: `Product machine: ${p.reachable} of ${p.possible_pairs} possible state pairs are reachable. ` +
+          `It gave the same tone and priority as the two machines run side by side on all ` +
+          `${p.tested_strings.toLocaleString()} input strings of up to ${p.max_length} symbols ` +
+          `(${p.mismatches} mismatches).`,
+      })
+    );
+    machineReportBody.appendChild(notes);
+
+    const pairs = [...report.tone.distinguishing, ...report.priority.distinguishing];
+    if (pairs.length > 0) {
+      const details = createEl("details", { className: "report-details" });
+      details.appendChild(createEl("summary", { text: "Why some states with the same output are kept separate" }));
+      const list = createEl("ul", { className: "step-bullets" });
+      pairs.forEach((d) =>
+        list.appendChild(
+          createEl("li", {
+            text: `${d.a} and ${d.b} both output ${d.output}, but after reading ${d.witness.join(", ")} ` +
+              `they output ${d.a_after} and ${d.b_after}.`,
+          })
+        )
+      );
+      details.appendChild(list);
+      machineReportBody.appendChild(details);
+    }
+  }
+
+  async function loadMachineReport() {
+    if (machineReportLoaded) return;
+    try {
+      const response = await fetch("/api/automata");
+      if (!response.ok) throw new Error(`Server responded with ${response.status}.`);
+      renderMachineReport(await response.json());
+      machineReportLoaded = true;
+    } catch (err) {
+      machineReportBody.replaceChildren(
+        createEl("p", { className: "trace-empty-note", text: "Could not load the verification results." })
+      );
+    }
+  }
+
   async function screenSelectedFile() {
     if (state.isLoading) return;
     if (!state.selectedFile) {
-      showError("Please choose a PDF, DOCX, XLSX, or XLSM document first.");
+      showError("Please choose a DOCX, XLSX, or XLSM document first.");
       return;
     }
 
@@ -461,7 +549,7 @@
       if (contentType.includes("application/json")) {
         data = await response.json();
       } else if (response.status === 413) {
-        throw new Error("The uploaded file exceeds the 20 MB limit.");
+        throw new Error("The uploaded file exceeds the 4 MB limit.");
       } else {
         throw new Error(`Unexpected server response (${response.status}).`);
       }

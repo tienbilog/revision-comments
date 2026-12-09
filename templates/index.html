@@ -283,7 +283,7 @@
             <li>Original adviser comment and document section</li>
             <li>Tone classification and priority classification</li>
             <li>Recognized words and cue symbols</li>
-            <li>Word-by-word Tone and Priority state traces</li>
+            <li>Word-by-word Tone, Priority and Product Machine state traces</li>
           </ul>
         </article>
 
@@ -300,6 +300,17 @@
           </p>
         </article>
       </div>
+
+      <section class="card machine-report" aria-labelledby="machine-report-heading">
+        <h2 id="machine-report-heading" class="card-title">Machine Verification</h2>
+        <p class="instructions-text">
+          Both Moore machines are minimized with the Myhill-Nerode table-filling method, and the Product Machine
+          is built from every reachable pair of Tone and Priority states. These results are computed by the server.
+        </p>
+        <div id="machine-report-body" class="machine-report-body">
+          <p class="trace-empty-note">Loading verification results...</p>
+        </div>
+      </section>
     </section>
   </main>
 
