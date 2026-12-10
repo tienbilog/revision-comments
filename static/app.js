@@ -565,7 +565,11 @@
       renderAnalyzerResults();
       renderChecklist();
     } catch (err) {
-      showError(err && err.message ? err.message : "An error occurred while screening the document.");
+      if (err instanceof TypeError) {
+        showError("Could not reach the server. If your file is close to or over 4 MB, try a smaller file.");
+      } else {
+        showError(err && err.message ? err.message : "An error occurred while screening the document.");
+      }
     } finally {
       state.isLoading = false;
       updateScreenButtonState();
