@@ -1,4 +1,4 @@
-"""Extract (section, comment) rows from .pdf / .docx / .xlsx / .xlsm table files."""
+"""Extract (section, comment) rows from  .docx / .xlsx / .xlsm table files."""
 import io
 
 HEADER_KEYS = ("part", "section", "location", "page", "document", "chapter")
@@ -25,16 +25,6 @@ def _rows_from_table(table):
     return rows
 
 
-def parse_pdf(data):
-    import pdfplumber
-    rows = []
-    with pdfplumber.open(io.BytesIO(data)) as pdf:
-        for page in pdf.pages:
-            for table in page.extract_tables():
-                rows += _rows_from_table(table)
-    return rows
-
-
 def parse_docx(data):
     import docx
     document = docx.Document(io.BytesIO(data))
@@ -53,13 +43,13 @@ def parse_xlsx(data):
     return rows
 
 
-PARSERS = {".pdf": parse_pdf, ".docx": parse_docx, ".xlsx": parse_xlsx, ".xlsm": parse_xlsx}
+PARSERS = {".docx": parse_docx, ".xlsx": parse_xlsx, ".xlsm": parse_xlsx}
 
 
 def parse_file(filename, data):
     ext = "." + filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
     if ext not in PARSERS:
-        raise ValueError("Unsupported file type. Use .pdf, .docx, .xlsx or .xlsm.")
+        raise ValueError("Unsupported file type. Use .docx, .xlsx or .xlsm.")
     rows = PARSERS[ext](data)
     if not rows:
         raise ValueError("No table with a comment column was found in the file.")

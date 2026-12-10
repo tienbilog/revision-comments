@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Revision Comment Screener</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e244d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpolyline points='14 2 14 8 20 8'/%3E%3Cpath d='M9 15l2 2 4-4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#analyzer" class="brand" data-nav="analyzer" aria-label="Revision Comment Screener home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <path d="M9 15l2 2 4-4"/>
+          </svg>
+        </span>
+        <span class="brand-name">Revision Comment Screener</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary navigation">
+        <button type="button" class="nav-tab is-active" data-page="analyzer" aria-current="page">
+          Analyzer
+        </button>
+        <button type="button" class="nav-tab" data-page="checklist">
+          Checklist
+          <span id="nav-checklist-badge" class="nav-badge" hidden>0/0</span>
+        </button>
+        <button type="button" class="nav-tab" data-page="how-it-works">
+          How It Works
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <!-- ==================== PAGE 1: ANALYZER ==================== -->
+    <section id="page-analyzer" class="page-view" aria-labelledby="analyzer-heading">
+      <div class="page-intro">
+        <h1 id="analyzer-heading">Revision Feedback Analyzer</h1>
+        <p class="page-description">
+          Upload your adviser feedback document to identify the tone and priority of each revision comment.
+          Review the results and determine which revisions need your attention first.
+        </p>
+      </div>
+
+      <div class="upload-layout">
+        <section class="card upload-card" aria-labelledby="upload-card-heading">
+          <h2 id="upload-card-heading" class="card-title">Upload Adviser Feedback Document</h2>
+
+          <div id="drop-zone" class="drop-zone" role="button" tabindex="0" aria-label="Drop a document here or browse files">
+            <input type="file" id="file-input" accept=".docx,.xlsx,.xlsm" hidden>
+            <div class="drop-zone-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <p class="drop-zone-title">Drag and drop your document here</p>
+            <p class="drop-zone-subtitle">or choose a file from your computer</p>
+            <button type="button" id="browse-btn" class="btn btn-secondary">Browse Files</button>
+            <p class="format-note">Supported formats: <strong>DOCX</strong>, <strong>XLSX</strong>, <strong>XLSM</strong> (max 4 MB)</p>
+          </div>
+
+          <div id="selected-file-bar" class="selected-file-bar" hidden>
+            <div class="selected-file-info">
+              <span class="file-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                </svg>
+              </span>
+              <div class="selected-file-text">
+                <span id="selected-filename" class="selected-filename"></span>
+                <span id="selected-filesize" class="selected-filesize"></span>
+              </div>
+            </div>
+            <button type="button" id="remove-file-btn" class="btn btn-ghost-danger">Remove File</button>
+          </div>
+
+          <div id="error-banner" class="alert alert-error" role="alert" hidden></div>
+
+          <div class="upload-actions">
+            <button type="button" id="screen-btn" class="btn btn-primary" disabled>
+              <span id="screen-spinner" class="spinner" aria-hidden="true" hidden></span>
+              <span id="screen-btn-label">Screen Comments</span>
+            </button>
+          </div>
+        </section>
+
+        <aside class="card instructions-card" aria-labelledby="table-guide-heading">
+          <h2 id="table-guide-heading" class="card-title">Required Table Structure</h2>
+          <p class="instructions-text">
+            Your uploaded document must contain a table where the first two columns store the section and feedback comment:
+          </p>
+          <ul class="instructions-list">
+            <li><strong>Column 1:</strong> Document section (e.g., Introduction, Methodology)</li>
+            <li><strong>Column 2:</strong> Adviser comment</li>
+          </ul>
+          <div class="example-table-wrap">
+            <table class="example-table">
+              <thead>
+                <tr>
+                  <th>Document section</th>
+                  <th>Adviser comment</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Introduction</td>
+                  <td>The research objectives need clarification.</td>
+                </tr>
+                <tr>
+                  <td>Methodology</td>
+                  <td>The sampling procedure is unclear.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </aside>
+      </div>
+
+      <section id="results-section" class="results-section" aria-live="polite" hidden>
+        <div class="results-header card">
+          <div>
+            <h2 class="results-title">Analysis Results</h2>
+            <p id="results-summary" class="results-summary"></p>
+            <p id="results-sort-note" class="results-sort-note"></p>
+          </div>
+          <div class="results-header-actions">
+            <button type="button" id="open-checklist-btn" class="btn btn-secondary">Open Revision Checklist</button>
+          </div>
+        </div>
+
+        <div id="results-empty" class="card empty-state" hidden>
+          <h3>No comments found</h3>
+          <p>The document was processed, but no comment rows were returned.</p>
+        </div>
+
+        <div id="results-cards" class="comment-cards"></div>
+      </section>
+    </section>
+
+    <!-- ==================== PAGE 2: CHECKLIST ==================== -->
+    <section id="page-checklist" class="page-view" aria-labelledby="checklist-heading" hidden>
+      <div class="page-intro">
+        <h1 id="checklist-heading">Revision Checklist</h1>
+        <p class="page-description">
+          Review and track your extracted adviser comments according to their assigned priority.
+        </p>
+      </div>
+
+      <div id="checklist-empty" class="card empty-state">
+        <div class="empty-state-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"/>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+        </div>
+        <h2>No screened comments yet</h2>
+        <p>Upload and screen an adviser feedback document in the Analyzer first to populate your revision checklist.</p>
+        <button type="button" id="go-to-analyzer-btn" class="btn btn-primary">Go to Analyzer</button>
+      </div>
+
+      <div id="checklist-content" hidden>
+        <section class="card progress-card" aria-labelledby="progress-heading">
+          <div class="progress-top">
+            <div>
+              <h2 id="progress-heading" class="card-title">Revision Progress</h2>
+              <p id="progress-counts" class="progress-counts">0 of 0 comments completed</p>
+            </div>
+            <div class="progress-percentage-wrap">
+              <span id="progress-percentage" class="progress-percentage">0%</span>
+            </div>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-role">
+            <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </section>
+
+        <div id="checklist-groups" class="checklist-groups"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: HOW IT WORKS ==================== -->
+    <section id="page-how-it-works" class="page-view" aria-labelledby="how-heading" hidden>
+      <div class="page-intro">
+        <h1 id="how-heading">How Does the Revision Comment Screener Work?</h1>
+        <p class="page-description">
+          Our application uses a rule-based system composed of a DFA cue recognizer and two Moore machines
+          to analyze thesis revision comments.
+        </p>
+      </div>
+
+      <div class="steps-grid">
+        <article class="card step-card">
+          <h2>Step 1: Upload a Document</h2>
+          <p>
+            Upload a document containing a table of adviser comments. Column 1 contains the document section,
+            while Column 2 contains the adviser comment.
+          </p>
+          <p class="step-meta">Supported formats: <strong>DOCX</strong>, <strong>XLSX</strong>, and <strong>XLSM</strong>.</p>
+        </article>
+
+        <article class="card step-card">
+          <h2>Step 2: Extract Comments</h2>
+          <p>
+            The application scans the tables in the uploaded document, skips standard table header rows,
+            and extracts each document section together with its corresponding adviser comment.
+          </p>
+        </article>
+
+        <article class="card step-card step-card-wide">
+          <h2>Step 3: Cue Recognition</h2>
+          <p>
+            The DFA cue recognizer reads each adviser comment word by word (and separates question marks)
+            and assigns a cue symbol to every recognized token using predefined regular-expression rules.
+            Any word outside the predefined cue patterns receives the symbol <span class="symbol-pill">Other</span>.
+          </p>
+          <div class="legend-table-wrap">
+            <table class="legend-table">
+              <thead>
+                <tr>
+                  <th>Symbol</th>
+                  <th>Meaning</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><span class="symbol-pill">Praise</span></td><td>Positive wording, such as "good", "clear" or "strong"</td></tr>
+                <tr><td><span class="symbol-pill">Criticism</span></td><td>Negative wording, such as "unclear", "weak" or "missing"</td></tr>
+                <tr><td><span class="symbol-pill">Negation</span></td><td>Flips the next cue, such as "not", "no" or "isn't"</td></tr>
+                <tr><td><span class="symbol-pill">Contrast</span></td><td>Separates two ideas, such as "but" or "however"</td></tr>
+                <tr><td><span class="symbol-pill">Must</span></td><td>Required action, such as "must", "need" or "required"</td></tr>
+                <tr><td><span class="symbol-pill">Should</span></td><td>Recommended action, such as "should" or "suggest"</td></tr>
+                <tr><td><span class="symbol-pill">Optional</span></td><td>Optional action, such as "maybe", "could" or "optional"</td></tr>
+                <tr><td><span class="symbol-pill">Question mark</span></td><td>A "?" in the comment</td></tr>
+                <tr><td><span class="symbol-pill">Other</span></td><td>Any word that is not a cue</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card step-card">
+          <h2>Step 4: Tone Classification</h2>
+          <p>
+            The Tone Moore Machine processes the sequence of recognized cue symbols and transitions between states
+            to produce one of four deterministic tone outputs:
+          </p>
+          <div class="pill-group">
+            <span class="tone-badge tone-Positive">Positive</span>
+            <span class="tone-badge tone-Negative">Negative</span>
+            <span class="tone-badge tone-Mixed">Mixed</span>
+            <span class="tone-badge tone-Neutral">Neutral</span>
+          </div>
+        </article>
+
+        <article class="card step-card">
+          <h2>Step 5: Priority Classification</h2>
+          <p>
+            The Priority Moore Machine independently processes the exact same sequence of cue symbols and assigns
+            one of five revision priority levels:
+          </p>
+          <div class="pill-group">
+            <span class="priority-badge priority-must">Must-fix</span>
+            <span class="priority-badge priority-should">Should-fix</span>
+            <span class="priority-badge priority-optional">Optional</span>
+            <span class="priority-badge priority-question">Question</span>
+            <span class="priority-badge priority-none">None</span>
+          </div>
+        </article>
+
+        <article class="card step-card">
+          <h2>Step 6: Combine and Display Results</h2>
+          <p>
+            The Product Machine pairs the outputs of the Tone and Priority Moore Machines and sorts all extracted
+            comments by priority. For each comment, the Analyzer displays:
+          </p>
+          <ul class="step-bullets">
+            <li>Original adviser comment and document section</li>
+            <li>Tone classification and priority classification</li>
+            <li>Recognized words and cue symbols</li>
+            <li>Word-by-word Tone, Priority and Product Machine state traces</li>
+          </ul>
+        </article>
+
+        <article class="card step-card">
+          <h2>Step 7: Track Revisions</h2>
+          <p>
+            Open the <strong>Checklist</strong> page to review your screened comments grouped by priority
+            (Must-fix, Should-fix, Optional, Question, and None) and check off each revision as you complete it.
+          </p>
+          <p class="step-note">
+            <strong>Scope note:</strong> Because this is a transparent rule-based automaton system, classifications depend strictly
+            on the predefined cue symbols and state transitions. The system does not interpret sarcasm, implied meaning,
+            or context beyond those rules.
+          </p>
+        </article>
+      </div>
+
+      <section class="card machine-report" aria-labelledby="machine-report-heading">
+        <h2 id="machine-report-heading" class="card-title">Machine Verification</h2>
+        <p class="instructions-text">
+          Both Moore machines are minimized with the Myhill-Nerode table-filling method, and the Product Machine
+          is built from every reachable pair of Tone and Priority states. These results are computed by the server.
+        </p>
+        <div id="machine-report-body" class="machine-report-body">
+          <p class="trace-empty-note">Loading verification results...</p>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

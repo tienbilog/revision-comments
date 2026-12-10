@@ -1,15 +1,21 @@
 from flask import Flask, jsonify, render_template, request
 
-from machines import PRIORITY_ORDER, screen
+from machines import PRIORITY_ORDER, automata_report, screen
 from parsers import parse_file
 
 app = Flask(__name__)
-app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024
+app.config["MAX_CONTENT_LENGTH"] = 4 * 1024 * 1024
 
 
 @app.get("/")
 def index():
     return render_template("index.html")
+
+
+@app.get("/api/automata")
+def api_automata():
+    """Minimization results and product-machine check (computed once, then cached)."""
+    return jsonify(automata_report())
 
 
 @app.post("/api/screen")
