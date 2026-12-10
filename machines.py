@@ -1,5 +1,4 @@
 """Cue recognizer + Tone (MT) and Priority (MP) Moore machines.
-
 Sigma = {p, c, n, b, m, s, o, ?, x}
 The cue recognizer (regex -> e-NFA -> DFA) lives in recognizer.py.
 """
@@ -69,7 +68,6 @@ TONE = Moore({
     "Mixed (negation pending)": ("Mixed",    "Mixed (negation pending)", {"p": "Mixed", "c": "Mixed", "b": "Mixed"}),
 }, "Neutral")
 
-# "None (negation pending)" --b--> "None" follows Figure 4 (Table 2 in the proposal says it stays; see inconsistency #1)
 # State names are human-readable: "(negation pending)" means a negation was just read, so the next cue is flipped.
 PRIORITY = Moore({
     "None": ("None",       "None", {"n": "None (negation pending)", "m": "Must-fix", "s": "Should-fix", "o": "Optional", "?": "Question"}),
