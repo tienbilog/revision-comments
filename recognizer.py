@@ -8,7 +8,7 @@ import re
 from collections import defaultdict
 
 LEXICON = {
-    "p": {"good", "clear", "great", "excellent", "well", "strong", "nice", "impressive", "thorough", "solid",
+    "p": {"good", "clear", "great", "excellent", "strong", "nice", "impressive", "thorough", "solid",
           "improved", "concise", "complete", "relevant", "well-written", "appropriate", "accurate", "organized",
           "coherent", "sufficient", "effective", "comprehensive", "logical", "polished"},
     "c": {"unclear", "poor", "weak", "confusing", "wrong", "missing", "incorrect", "lacking", "vague",
@@ -19,10 +19,10 @@ LEXICON = {
           "doesnt", "wont"},
     "b": {"but", "however", "although", "though", "yet", "while", "whereas", "nevertheless"},
     "m": {"must", "need", "needs", "required", "require", "requires", "necessary", "mandatory", "essential",
-          "shall", "critical", "urgent", "immediately", "fix", "resolve"},
+          "shall", "critical", "urgent", "immediately", "fix", "resolve", "must-fix"},
     "s": {"should", "recommend", "recommended", "suggest", "suggested", "consider", "reconsider", "advise",
           "advisable", "ought", "revise", "revised", "improve", "clarify", "expand", "strengthen", "rewrite",
-          "address"},
+          "address", "should-fix"},
     "o": {"optional", "maybe", "could", "might", "perhaps", "may", "optionally", "possibly", "minor",
           "preferably", "ideally", "whenever"},
 }
